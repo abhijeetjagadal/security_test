@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veefly API Test Suite</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">✈</span>
+      <div>
+        <h1>Veefly API Test Suite</h1>
+        <span class="sub">Functional API testing · Ollama-judged verdicts</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="runAll" class="btn primary">▶ Run All</button>
+      <button id="captureAll" class="btn">⤓ Capture All</button>
+      <button id="addEndpoint" class="btn">＋ Add Endpoint</button>
+      <button id="importCurl" class="btn">⤵ Import curl</button>
+      <button id="openConfig" class="btn ghost">⚙ Config</button>
+      <button id="openReports" class="btn ghost">🗂 Reports</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left: endpoints -->
+    <aside class="panel endpoints">
+      <div class="panel-head">
+        <h2>Endpoints</h2>
+        <span id="epCount" class="pill">0</span>
+      </div>
+      <div id="endpointList" class="ep-list"></div>
+    </aside>
+
+    <!-- Right: live results -->
+    <section class="panel results">
+      <div class="panel-head">
+        <h2>Results</h2>
+        <div class="tally" id="tally">
+          <span class="t pass">✅ <b id="tPass">0</b></span>
+          <span class="t fail">❌ <b id="tFail">0</b></span>
+          <span class="t review">🟡 <b id="tReview">0</b></span>
+          <span class="t error">⛔ <b id="tError">0</b></span>
+        </div>
+      </div>
+      <div id="runStatus" class="run-status idle">Ready. Pick an endpoint or hit <b>Run All</b>.</div>
+      <div id="resultList" class="result-list"></div>
+    </section>
+  </main>
+
+  <!-- Endpoint editor modal -->
+  <div id="epModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="epModalTitle">Add Endpoint</h3>
+        <button class="x" data-close>✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="f_originalKey" />
+        <div class="row two">
+          <label>Name<input id="f_name" placeholder="Get Profile" /></label>
+          <label>Group<input id="f_group" placeholder="user" /></label>
+        </div>
+        <div class="row two">
+          <label>Method
+            <select id="f_method">
+              <option>GET</option><option>POST</option><option>PUT</option>
+              <option>PATCH</option><option>DELETE</option>
+            </select>
+          </label>
+          <label>Auth
+            <select id="f_auth">
+              <option value="none">none</option>
+              <option value="bearer">bearer</option>
+            </select>
+          </label>
+        </div>
+        <label>URL <small>(use <code>{{baseUrl}}</code> for the API base)</small>
+          <input id="f_url" placeholder="{{baseUrl}}/user" />
+        </label>
+        <label>Headers <small>(JSON object)</small>
+          <textarea id="f_headers" rows="3" placeholder='{ "Accept": "application/json" }'></textarea>
+        </label>
+        <label>Body <small>(JSON, or leave empty for none)</small>
+          <textarea id="f_body" rows="4" placeholder='{ "email": "..." }'></textarea>
+        </label>
+        <fieldset class="enc-box">
+          <legend>Encryption</legend>
+          <label class="chk"><input type="checkbox" id="f_encryptRequest" /> Encrypt request body before sending <small>(plaintext → cipher via /debug/encrypt)</small></label>
+          <label class="chk"><input type="checkbox" id="f_bodyEncrypted" /> Body is already encrypted — send verbatim <small>(don't re-encrypt)</small></label>
+          <label class="chk"><input type="checkbox" id="f_decryptResponse" /> Decrypt the response before judging</label>
+        </fieldset>
+        <label>Docs <small>(what a correct response looks like — the judge reads this)</small>
+          <textarea id="f_docs" rows="3"></textarea>
+        </label>
+        <div id="epFormInfo" class="form-info hidden"></div>
+        <div id="epFormError" class="form-error hidden"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" data-close>Cancel</button>
+        <button id="epSave" class="btn primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import curl modal -->
+  <div id="curlModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Import from curl</h3>
+        <button class="x" data-close>✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="hint">Paste a curl command (browser "Copy as cURL" works — bash or Windows cmd).
+          We strip the host to <code>{{baseUrl}}</code>, turn a Bearer header into
+          <code>auth: bearer</code> (token injected at run time), and drop browser-noise headers.</p>
+        <textarea id="curlText" rows="12" class="mono" placeholder="curl 'https://api.veefly.com/api/...' -H '...' --data-raw '{...}'"></textarea>
+        <div id="curlError" class="form-error hidden"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" data-close>Cancel</button>
+        <button id="curlParse" class="btn primary">Parse → Edit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Config modal -->
+  <div id="cfgModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Config</h3>
+        <button class="x" data-close>✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="hint">Edit the full config.json. The <code>//</code> keys are documentation.</p>
+        <textarea id="cfgText" rows="22" class="mono"></textarea>
+        <div id="cfgError" class="form-error hidden"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" data-close>Cancel</button>
+        <button id="cfgSave" class="btn primary">Save Config</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail / golden / report viewer modal -->
+  <div id="viewModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="viewTitle">Detail</h3>
+        <button class="x" data-close>✕</button>
+      </div>
+      <div class="modal-body">
+        <pre id="viewBody" class="mono viewer"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

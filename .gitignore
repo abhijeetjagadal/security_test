@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+
+# Local secrets — never commit (contains live API token / credentials)
+config.json
+
+# Run artifacts
+reports/*.json
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/

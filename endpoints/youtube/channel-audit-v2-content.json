@@ -1,0 +1,14 @@
+{
+  "name": "Channel Audit V2 Content",
+  "method": "POST",
+  "url": "{{baseUrl}}/youtube/channel-audit-v2/content",
+  "auth": "bearer",
+  "headers": {
+    "accept": "application/json, text/plain, */*",
+    "content-type": "application/json"
+  },
+  "body": {
+    "channel_id": "UC8P_NvEQjWtQKXB9TJnGRVQ"
+  },
+  "docs": ""
+}

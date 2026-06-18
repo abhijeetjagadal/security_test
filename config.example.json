@@ -1,0 +1,57 @@
+{
+  "//": "Copy this file to config.json and fill in your values. config.json is gitignored (it holds your live token/credentials).",
+
+  "baseUrl": "http://localhost:8000/api",
+
+  "auth": {
+    "//": "Auto-login: the runner POSTs these creds to loginPath once, caches the token, and reuses it for protected endpoints.",
+    "loginPath": "/login",
+    "credentials": {
+      "email": "PLACEHOLDER_EMAIL",
+      "password": "PLACEHOLDER_PASSWORD"
+    },
+    "//tokenJsonPath": "Dot-path to the token inside the login response JSON. Adjust if your /login returns it elsewhere.",
+    "tokenJsonPath": "access_token",
+    "tokenPrefix": "Bearer ",
+    "//manualToken": "Paste a token here and set enabled=false to skip auto-login (required when testing against prod, where /debug/encrypt is disabled).",
+    "manualToken": "",
+    "enabled": true
+  },
+
+  "encryption": {
+    "//": "Your app encrypts/decrypts via these debug helpers (gated behind APP_DEBUG). Used for routes below.",
+    "encryptPath": "/debug/encrypt",
+    "decryptPath": "/debug/decrypt",
+    "//requestPaths": "Endpoints whose REQUEST body must be encrypted. Prefix match. (Per-endpoint flags can override this.)",
+    "requestPaths": [
+      "/login",
+      "/register",
+      "/campaigns",
+      "/channels",
+      "/sociallogin"
+    ],
+    "//responsePaths": "Endpoints whose RESPONSE comes back encrypted. Prefix match.",
+    "responsePaths": [
+      "/thumbnail-editor",
+      "/assets",
+      "/likeness-model"
+    ]
+  },
+
+  "ollama": {
+    "//": "Local LLM judge. Confirm the host and set 'model' to whatever `ollama list` shows you want.",
+    "host": "http://localhost:11434",
+    "model": "qwen2.5",
+    "//note": "Good options: qwen2.5, llama3.1:8b, mistral. Tiny models give sloppy verdicts.",
+    "timeoutMs": 60000,
+    "enabled": true
+  },
+
+  "gate": {
+    "//": "Deterministic pre-check before the LLM judge runs.",
+    "requireValidJson": true
+  },
+
+  "//volatileFields": "Field names the judge is told to ignore when comparing expected vs actual (dynamic data).",
+  "volatileFields": ["id", "created_at", "updated_at", "token", "access_token", "expires_at", "timestamp", "uuid"]
+}

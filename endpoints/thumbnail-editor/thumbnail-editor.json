@@ -1,0 +1,17 @@
+{
+  "name": "Thumbnail Editor",
+  "method": "POST",
+  "url": "{{baseUrl}}/thumbnail-editor",
+  "auth": "bearer",
+  "headers": {
+    "accept": "application/json, text/plain, */*",
+    "content-type": "application/json"
+  },
+  "body": {
+    "payload": "eyJ2YWx1ZSI6ImNXQXliS1Z0RlFSWXF3MTdnMWZ6RnN0TG1jMjM5aUhjSGMvcXJvZjR3QTY2VDZyeWRLY09UbGxCYmticC93ZzVXMWdwTkExdmYrSEh4c2hsSTFOSHk3bENmdktJMTRRTVpvRmhkUVlVSjhaOUZpYUpVcURDWHZjbWJKa29vL0VWL3RLejlaeUxjTFRBQ2dUeWhHVklzL0hBRnRaNCtlYzJiemlrMFI5VFBraUMzaTJ4amZCQWZqN0V6bGZWaWM3azRvM0tkK1VRdjJoc2pzVDZaMldNWDhWL0Vsb29DdW1HQWNCeXJqZkZUOCt3NGdjUUZRdGJjUjZCL24rLy9GL1hIYW5TbVVrUjNLVHY3OUtOamZLd2ppNEFjTC9vcDlxZk5ZSkFDQzNoZFh6YjVzTUFaZUZyMHBIVXRZNHZBYjJmZWZzMkp0VCsybHZ5bzdLUXBmdmdpUT09IiwiaXYiOiJTbVpUaFY5OWs0MmRIS2tXbUg0ZFBnPT0iLCJtYWMiOiI3NWRmZWY1ZjBhY2EwMjZlNDY4Y2EyZjNhODBhNWU5YjA0MTI2MDM2MzNlNmUwMzJiZDZmZmJiZWVmMTY0ZDQxIn0="
+  },
+  "bodyEncrypted": true,
+  "encryptRequest": false,
+  "decryptResponse": true,
+  "docs": "Saves/updates a thumbnail-editor design. The request body is an encrypted payload; a correct response is a 2xx with the updated editor/asset data (no error message)."
+}
